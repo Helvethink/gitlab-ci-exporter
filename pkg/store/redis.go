@@ -748,7 +748,7 @@ func (r *Redis) CancelTask(ctx context.Context, tt schemas.TaskType, taskUUID, p
 func (r *Redis) CurrentlyQueuedTasksCount(ctx context.Context) (count uint64, err error) {
 	// Scan for all task keys and count them
 	iter := r.Scan(ctx, 0, fmt.Sprintf("%s:*", redisTaskKey), 0).Iterator()
-	for iter.Next(ctx) {
+	for range iter.Vals(ctx) {
 		count++
 	}
 
