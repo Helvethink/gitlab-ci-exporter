@@ -7,7 +7,7 @@ toolchain go1.27.4
 require (
 	dario.cat/mergo v1.0.2
 	github.com/alicebob/miniredis/v2 v2.40.0
-	github.com/charmbracelet/bubbles v1.0.0
+	github.com/charmbracelet/bubbles v1.0.1
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/creasty/defaults v1.11.0
