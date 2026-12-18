@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	dto "github.com/prometheus/client_model/go"
 	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -81,10 +81,10 @@ func registerAndCollectMetricFamily(t *testing.T, name string, collector prometh
 
 func TestCollectorConstructorsReturnExpectedCollectorTypesAndNames(t *testing.T) {
 	tests := []struct {
-		name        string
+		name         string
 		newCollector func() prometheus.Collector
-		metricName  string
-		counter     bool
+		metricName   string
+		counter      bool
 	}{
 		{"internal queued", NewInternalCollectorCurrentlyQueuedTasksCount, "gcpe_currently_queued_tasks_count", false},
 		{"internal envs", NewInternalCollectorEnvironmentsCount, "gcpe_environments_count", false},

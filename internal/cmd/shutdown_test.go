@@ -102,8 +102,12 @@ func TestRunShutdownHonorsOverallDeadline(t *testing.T) {
 	})
 
 	assert.Less(t, time.Since(start), time.Second)
-	assert.Equal(t, []string{"first", "second"}, r.recorded(), "later phases still run, with an expired budget")
 	require.ErrorIs(t, err, context.DeadlineExceeded)
+	// With an expired budget, runShutdown can return before the goroutine of a
+	// later phase has been scheduled: wait for it instead of racing it.
+	assert.Eventually(t, func() bool { return len(r.recorded()) == 2 }, time.Second, 5*time.Millisecond,
+		"later phases still run, with an expired budget")
+	assert.Equal(t, []string{"first", "second"}, r.recorded())
 }
 
 func TestShutdownHTTPServersWaitsForActiveRequests(t *testing.T) {
