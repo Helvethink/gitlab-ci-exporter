@@ -8,6 +8,15 @@ REPOSITORY     := "helvethink/$(NAME)"
 .DEFAULT_GOAL  := help
 GOLANG_VERSION := 1.27.4
 GOLANGCI_LINT_VERSION ?= v2.15.0
+GO_FILES       := $(shell git ls-files '*.go' ':!:*.pb.go')
+
+.PHONY: fmt
+fmt: ## Format Go sources
+	gofmt -w $(GO_FILES)
+
+.PHONY: fmt-check
+fmt-check: ## Fail if Go sources are not gofmt'ed
+	@test -z "$$(gofmt -l $(GO_FILES))" || (gofmt -l $(GO_FILES) && exit 1)
 
 .PHONY: lint
 lint: ## Run all lint related tests againts the codebase
@@ -17,7 +26,7 @@ lint: ## Run all lint related tests againts the codebase
 .PHONY: run
 run: ## Run the tests against the codebase
 	@echo "Run app:"
-	$(GO) run cmd/$(APP_NAME)/main.go
+	go run ./cmd/$(NAME)
 
 .PHONY: coverage
 coverage: ## Prints coverage report
@@ -38,16 +47,15 @@ build: ## Build the binaries using local GOOS
 
 .PHONY: build-docker
 build-docker: ## Build a local image
-	docker build -t $(REPOSITORY)/$(NAME)
+	docker build -f Dockerfile.local -t $(REPOSITORY) .
 
 .PHONY: docker-compose
 docker-compose: ## Run docker compose
-	cd examples/
-	docker compose up --build
+	cd examples/ && docker compose up --build
 
 .PHONY: clean
 clean: ## Remove binary if it exists
-	rm -f $(NAME)
+	rm -f ./bin/$(NAME) $(COVERAGE_FILE)
 
 .PHONY: protoc
 protoc: ## Generate golang from .proto files
